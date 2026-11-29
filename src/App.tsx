@@ -19,6 +19,12 @@ const TYPES = [
   { v: 'IMAGE', label: 'Images' },
   { v: 'CAROUSEL_ALBUM', label: 'Carousels' },
 ];
+const SOURCES = [
+  { v: 'ALL', label: 'All' },
+  { v: 'instagram', label: 'Instagram' },
+  { v: 'youtube', label: 'YouTube' },
+];
+const sourceOf = (p: Post) => (p.url.includes('youtube.com') ? 'youtube' : 'instagram');
 type Sort = 'best' | 'new' | 'old' | 'liked' | 'added';
 const EARLIER = 'EARLIER';
 const addedLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) });
@@ -33,6 +39,7 @@ export default function App() {
   const [cats, setCats] = useState<string[]>([]);
   const [subs, setSubs] = useState<string[]>([]);
   const [type, setType] = useState('ALL');
+  const [source, setSource] = useState('ALL');
   const [added, setAdded] = useState('ALL'); // 'ALL' | a date added | EARLIER
   const [sort, setSort] = useState<Sort>('best');
   const [input, setInput] = useState('');
@@ -161,8 +168,8 @@ export default function App() {
       return !picked.length || p.subcategories.some((s) => picked.includes(s));
     };
     const inAdded = (p: Post) => added === 'ALL' || (added === EARLIER ? !p.added : p.added === added);
-    return (p: Post) => (!cats.length || cats.some((c) => inCat(p, c))) && (type === 'ALL' || p.mediaType === type) && inAdded(p);
-  }, [cats, subs, type, added]);
+    return (p: Post) => (!cats.length || cats.some((c) => inCat(p, c))) && (type === 'ALL' || p.mediaType === type) && (source === 'ALL' || sourceOf(p) === source) && inAdded(p);
+  }, [cats, subs, type, source, added]);
   // Dates posts were added on, newest first; the rest of the posts are "Earlier".
   const addedDates = useMemo(() => [...new Set((data?.posts ?? []).map((p) => p.added).filter(Boolean))].sort().reverse(), [data]);
 
@@ -197,7 +204,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, kwIndex, searchText, passes, sort, semanticLive, vec, similarTo, embState]);
 
-  useEffect(() => setShown(PAGE), [cats, subs, type, added, sort, searchText]);
+  useEffect(() => setShown(PAGE), [cats, subs, type, source, added, sort, searchText]);
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -210,6 +217,7 @@ export default function App() {
     setCats([]);
     setSubs([]);
     setType('ALL');
+    setSource('ALL');
     setAdded('ALL');
   };
   const clearAll = () => {
@@ -220,7 +228,7 @@ export default function App() {
     setSurprise(null);
     setSimilarTo(null);
   };
-  const active = cats.length + subs.length + (type !== 'ALL' ? 1 : 0) + (added !== 'ALL' ? 1 : 0);
+  const active = cats.length + subs.length + (type !== 'ALL' ? 1 : 0) + (source !== 'ALL' ? 1 : 0) + (added !== 'ALL' ? 1 : 0);
   const dirty = active || input || sort !== 'best';
   const doSurprise = () => {
     const pool = data ? (results.length ? results : []) : [];
@@ -341,6 +349,14 @@ export default function App() {
                 <div className="seg" role="group" aria-label="Media type">
                   {TYPES.map((t) => (
                     <button key={t.v} className={type === t.v ? 'on' : ''} aria-pressed={type === t.v} onClick={() => setType(t.v)}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="group-label">Source</div>
+                <div className="seg" role="group" aria-label="Source">
+                  {SOURCES.map((t) => (
+                    <button key={t.v} className={source === t.v ? 'on' : ''} aria-pressed={source === t.v} onClick={() => setSource(t.v)}>
                       {t.label}
                     </button>
                   ))}

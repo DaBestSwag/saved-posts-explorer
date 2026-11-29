@@ -5,6 +5,7 @@ import { useStored } from './useStored';
 
 const num = new Intl.NumberFormat('en-US');
 const TYPE_LABEL: Record<string, string> = { VIDEO: 'Video', IMAGE: 'Image', CAROUSEL_ALBUM: 'Carousel' };
+const YT_SHORT = /^https:\/\/www\.youtube\.com\/shorts\/([\w-]+)/;
 
 function fmtDate(s: string) {
   const d = new Date(s.replace(' ', 'T'));
@@ -123,7 +124,9 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
   const [open, setOpen] = useState(false);
   const long = p.caption.length > 200 || p.caption.split('\n').length > 3;
 
-  const embedUrl = /^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/?/.exec(p.url)?.[0].replace(/\/?$/, '/embed/');
+  const yt = YT_SHORT.exec(p.url)?.[1];
+  const source = yt ? 'YouTube' : 'Instagram';
+  const embedUrl = yt ? `https://www.youtube.com/embed/${yt}` : /^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/?/.exec(p.url)?.[0].replace(/\/?$/, '/embed/');
   // Our own videos are cheap (metadata only, paused), so they start open; Instagram embeds open as they scroll into view (below).
   const [embed, setEmbed] = useState(!!p.video);
   const [height, setHeight] = useState(0);
@@ -161,7 +164,7 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
           <strong>{p.author ? `@${p.author}` : 'Unavailable post'}</strong>
           {p.authorName && <span className="muted"> {p.authorName}</span>}
         </div>
-        <span className={`badge t-${p.mediaType.toLowerCase()}`}>{TYPE_LABEL[p.mediaType] ?? (p.mediaType || 'Post')}</span>
+        <span className={`badge t-${p.mediaType.toLowerCase()}`}>{yt ? 'Short' : TYPE_LABEL[p.mediaType] ?? (p.mediaType || 'Post')}</span>
       </header>
       <div className="meta muted">
         {fmtDate(p.published) && <span>{fmtDate(p.published)}</span>}
@@ -185,7 +188,7 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
               <Video code={p.video} label={`Video by @${p.author}`} />
             ) : (
               <div className="embed" style={height ? { height } : undefined}>
-                <iframe ref={frame} src={embedUrl} title={`Instagram post by @${p.author}`} allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowFullScreen />
+                <iframe ref={frame} src={embedUrl} title={`${source} post by @${p.author}`} allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowFullScreen />
               </div>
             )}
             <button className="link" onClick={() => ((dismissed.current = true), setEmbed(false))}>Hide player</button>
@@ -220,7 +223,7 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
         <div className="card-actions">
           {p.url && (
             <a className="btn open-ig" href={p.url} target="_blank" rel="noopener noreferrer">
-              Open on Instagram ↗
+              Open on {source} ↗
             </a>
           )}
           {onAsk && (
