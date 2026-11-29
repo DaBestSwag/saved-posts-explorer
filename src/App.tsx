@@ -23,8 +23,9 @@ const SOURCES = [
   { v: 'ALL', label: 'All' },
   { v: 'instagram', label: 'Instagram' },
   { v: 'youtube', label: 'YouTube' },
+  { v: 'facebook', label: 'Facebook' },
 ];
-const sourceOf = (p: Post) => (p.url.includes('youtube.com') ? 'youtube' : 'instagram');
+const sourceOf = (p: Post) => (p.url.includes('youtube.com') ? 'youtube' : p.url.includes('facebook.com') ? 'facebook' : 'instagram');
 type Sort = 'best' | 'new' | 'old' | 'liked' | 'added';
 const EARLIER = 'EARLIER';
 const addedLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) });

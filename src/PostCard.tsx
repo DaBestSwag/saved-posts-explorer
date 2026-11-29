@@ -5,6 +5,8 @@ import { useStored } from './useStored';
 
 const num = new Intl.NumberFormat('en-US');
 const TYPE_LABEL: Record<string, string> = { VIDEO: 'Video', IMAGE: 'Image', CAROUSEL_ALBUM: 'Carousel' };
+const YT_WATCH = /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]+)/;
+const FB_REEL = /^https:\/\/www\.facebook\.com\/reel\//;
 const YT_SHORT = /^https:\/\/www\.youtube\.com\/shorts\/([\w-]+)/;
 
 function fmtDate(s: string) {
@@ -124,9 +126,10 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
   const [open, setOpen] = useState(false);
   const long = p.caption.length > 200 || p.caption.split('\n').length > 3;
 
-  const yt = YT_SHORT.exec(p.url)?.[1];
-  const source = yt ? 'YouTube' : 'Instagram';
-  const embedUrl = yt ? `https://www.youtube.com/embed/${yt}` : /^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/?/.exec(p.url)?.[0].replace(/\/?$/, '/embed/');
+  const yt = YT_SHORT.exec(p.url)?.[1] ?? YT_WATCH.exec(p.url)?.[1];
+  const fb = FB_REEL.test(p.url);
+  const source = yt ? 'YouTube' : fb ? 'Facebook' : 'Instagram';
+  const embedUrl = yt ? `https://www.youtube.com/embed/${yt}` : fb ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(p.url)}&show_text=false` : /^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/?/.exec(p.url)?.[0].replace(/\/?$/, '/embed/');
   // Our own videos are cheap (metadata only, paused), so they start open; Instagram embeds open as they scroll into view (below).
   const [embed, setEmbed] = useState(!!p.video);
   const [height, setHeight] = useState(0);
@@ -164,7 +167,7 @@ export function PostCard({ post: p, index = 0, reason, onAsk }: { post: Post; in
           <strong>{p.author ? `@${p.author}` : 'Unavailable post'}</strong>
           {p.authorName && <span className="muted"> {p.authorName}</span>}
         </div>
-        <span className={`badge t-${p.mediaType.toLowerCase()}`}>{yt ? 'Short' : TYPE_LABEL[p.mediaType] ?? (p.mediaType || 'Post')}</span>
+        <span className={`badge t-${p.mediaType.toLowerCase()}`}>{yt && p.url.includes('/shorts/') ? 'Short' : TYPE_LABEL[p.mediaType] ?? (p.mediaType || 'Post')}</span>
       </header>
       <div className="meta muted">
         {fmtDate(p.published) && <span>{fmtDate(p.published)}</span>}
