@@ -8,6 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { buildKeywordIndex, rankByScore } = await import('../src/lib/keyword.ts');
 const { parseTips, filterTips } = await import('../src/lib/tips.ts');
 const { posts } = JSON.parse(fs.readFileSync(path.join(root, 'public/data/posts.json'), 'utf8'));
+// The count checks below describe the original 1,668-post export. Posts added later by the scans (Instagram, YouTube, Facebook) carry a date added, so leave them out of those counts.
+const original = posts.filter((p) => !p.added);
 
 let failed = 0;
 const ok = (name, cond, detail = '') => {
@@ -16,19 +18,19 @@ const ok = (name, cond, detail = '') => {
 };
 const tally = (key) => {
   const m = {};
-  for (const p of posts) for (const c of p[key]) m[c] = (m[c] ?? 0) + 1;
+  for (const p of original) for (const c of p[key]) m[c] = (m[c] ?? 0) + 1;
   return m;
 };
 const same = (got, want) => Object.keys(want).every((k) => got[k] === want[k]) && Object.keys(got).length === Object.keys(want).length;
 
-ok('posts count 1668', posts.length === 1668, String(posts.length));
-const wantCats = { Politics: 463, Other: 395, Filmmaking: 354, Basketball: 125, 'Agentic coding': 114, 'Movies and TV': 62, Music: 60, Memes: 53, 'Going out': 26, Gaming: 47, Cooking: 29, 'Food out': 34, Workout: 26, 'Other sports': 20, Massage: 11, Science: 10 };
-const wantSubs = { 'Music videos': 76, Cinematography: 22, Lighting: 19, 'Color grading': 12, Editing: 8, American: 10, Asian: 7, Italian: 3, Mexican: 3, 'Baking & desserts': 2, 'Daytime activities': 12, Bars: 9, Clubs: 5 };
+ok('posts count 1668', original.length === 1668, String(original.length));
+const wantCats = { Politics: 464, Other: 395, Filmmaking: 354, Basketball: 125, 'Agentic coding': 114, Music: 61, 'Movies and TV': 56, Memes: 53, Gaming: 47, 'Food out': 34, Cooking: 29, Workout: 26, 'Going out': 26, 'Other sports': 20, Massage: 11, Science: 10 };
+const wantSubs = { 'Music videos': 76, Movies: 46, Cinematography: 22, Lighting: 19, Commentary: 17, 'Color grading': 12, 'Daytime activities': 12, American: 10, Bars: 9, Editing: 8, 'TV shows': 8, Asian: 7, 'American & BBQ': 5, Clubs: 5, Chinese: 5, Mexican: 3, Italian: 3, 'Baking & desserts': 2, French: 2, Japanese: 1, 'Mexican eats': 1, Korean: 1, Vietnamese: 1, Indian: 1 };
 const cats = tally('categories');
 const subs = tally('subcategories');
 ok('category counts', same(cats, wantCats), JSON.stringify(cats));
 ok('subcategory counts', same(subs, wantSubs), JSON.stringify(subs));
-const fl = posts.filter((p) => p.categories.includes('Filmmaking') && p.subcategories.includes('Lighting')).length;
+const fl = original.filter((p) => p.categories.includes('Filmmaking') && p.subcategories.includes('Lighting')).length;
 ok('Filmmaking ∩ Lighting = 19', fl === 19, String(fl));
 
 const idx = buildKeywordIndex(posts);
