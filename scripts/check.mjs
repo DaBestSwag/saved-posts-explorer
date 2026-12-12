@@ -24,7 +24,7 @@ const tally = (key) => {
 const same = (got, want) => Object.keys(want).every((k) => got[k] === want[k]) && Object.keys(got).length === Object.keys(want).length;
 
 ok('posts count 1668', original.length === 1668, String(original.length));
-const wantCats = { Politics: 464, Other: 395, Filmmaking: 354, Basketball: 125, 'Agentic coding': 114, Music: 61, 'Movies and TV': 56, Memes: 53, Gaming: 47, 'Food out': 34, Cooking: 29, Workout: 26, 'Going out': 26, 'Other sports': 20, Massage: 11, Science: 10 };
+const wantCats = { Politics: 464, Other: 395, Filmmaking: 354, Basketball: 125, 'Agentic coding': 114, Music: 61, 'Movies and TV': 56, Memes: 53, Gaming: 47, 'GTA 6': 2, 'Food out': 34, Cooking: 29, Workout: 26, 'Going out': 26, 'Other sports': 20, Massage: 11, Science: 10 };
 const wantSubs = { 'Music videos': 76, Movies: 46, Cinematography: 22, Lighting: 19, Commentary: 17, 'Color grading': 12, 'Daytime activities': 12, American: 10, Bars: 9, Editing: 8, 'TV shows': 8, Asian: 7, 'American & BBQ': 5, Clubs: 5, Chinese: 5, Mexican: 3, Italian: 3, 'Baking & desserts': 2, French: 2, Japanese: 1, 'Mexican eats': 1, Korean: 1, Vietnamese: 1, Indian: 1 };
 const cats = tally('categories');
 const subs = tally('subcategories');

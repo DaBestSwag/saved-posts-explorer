@@ -10,7 +10,7 @@ from Foundation import NSURL
 
 here = os.path.dirname(os.path.abspath(__file__))
 # Entries that are really videos (their picture is just a poster frame): skip them.
-video_ids = {re.sub(r"_\d+$", "", os.path.splitext(os.path.basename(f))[0]) for f in glob.glob(os.path.join(here, "*_0*.mp4"))}
+video_ids = {re.sub(r"^img_|_\d+$", "", os.path.splitext(os.path.basename(f))[0]) for f in glob.glob(os.path.join(here, "*_0*.mp4"))}
 
 
 def read_text(path):

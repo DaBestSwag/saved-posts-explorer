@@ -27,8 +27,9 @@ for (const p of POSTS) {
 
   // Carousel items have their own shortcodes, so match them through the playlist info file.
   // yt-dlp does not list a carousel's items in its info file, so they are found by their shared code prefix and ordered by slide number.
+  // Video slides land as img_<id>_NNNNN.mp4 and photo slides as img_<id>_NNNNN.jpg (yt-dlp --write-thumbnail), so both count.
   const itemIds = p.itemPrefix
-    ? files.map((f) => f.match(/^img_(.+)_(\d{5})\.jpg$/)).filter((x) => x && new RegExp(p.itemPrefix).test(x[1])).sort((a, b) => a[2] - b[2]).map((x) => x[1])
+    ? [...new Set(files.map((f) => f.match(/^img_(.+)_(\d{5})\.(jpg|mp4)$/)).filter((x) => x && new RegExp(p.itemPrefix).test(x[1])).sort((a, b) => a[2] - b[2]).map((x) => x[1]))]
     : [];
   const isCarousel = itemIds.length > 0;
 
@@ -39,7 +40,7 @@ for (const p of POSTS) {
   } else if (isCarousel) {
     const parts = [], slides = [];
     itemIds.forEach((id, i) => {
-      const vid = files.find((f) => f.startsWith(id + '_') && f.endsWith('.mp4'));
+      const vid = files.find((f) => (f.startsWith(id + '_') || f.startsWith('img_' + id + '_')) && f.endsWith('.mp4'));
       const t = vid ? transcripts[vid]?.text : '';
       if (vid && !noSpeech(t)) parts.push(`[Slide ${i + 1}] ${t.trim()}`);
       const ocr = path.join(dir, 'ocr', id, 'result.md');
